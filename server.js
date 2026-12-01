@@ -2742,6 +2742,37 @@ let botClient = null;
 function botSay(text) { try { if (botClient && chatBotConnected) botClient.say("#" + CHANNEL_NAME, text); } catch (e) {} }
 let lastRaceHelpTs = 0;
 
+// ---------- Message automatique : avantage abonné ----------
+// Le bot rappelle régulièrement qu'un abonnement donne un carton bonus (donc plus de chances).
+// Réglages Render (optionnels) : BOT_SUB_MSG_MINUTES (défaut 20 ; 0 = désactivé),
+// BOT_SUB_MSG_MIN_CHAT (défaut 3 : nombre de messages de viewers dans le chat depuis le dernier rappel,
+// pour ne pas parler dans le vide quand personne n'écrit ou quand la chaîne est hors ligne).
+const SUB_MSG_RAW = process.env.BOT_SUB_MSG_MINUTES;
+const SUB_MSG_MINUTES = (SUB_MSG_RAW === undefined || SUB_MSG_RAW === "" || isNaN(parseFloat(SUB_MSG_RAW))) ? 20 : Math.max(0, Math.min(240, parseFloat(SUB_MSG_RAW)));
+const SUB_MSG_MS = Math.round(SUB_MSG_MINUTES * 60000);
+const SUB_MSG_MIN_CHAT = Math.max(0, parseInt(process.env.BOT_SUB_MSG_MIN_CHAT, 10) || 3);
+let lastSubAnnounceTs = Date.now();
+let chatSinceSubAnnounce = 0;
+let lastSubHelpTs = 0;
+function subAdText() {
+  return "🎁 Abonne-toi à la chaîne et reçois un carton BONUS à chaque partie : plus de cartons = plus de chances de gagner ! "
+    + "Trois façons de s'abonner : l'abonnement payant (Tier 1, 2 ou 3), l'abonnement Prime GRATUIT (avec un compte Amazon Prime, "
+    + "tu peux l'utiliser sur cette chaîne), ou un abonnement offert par un autre viewer. "
+    + "Lien : twitch.tv/subs/" + CHANNEL_NAME + " — abonne-toi AVANT le début de la partie, puis inscris-toi ! 🐟";
+}
+function subAnnounceTick() {
+  if (!SUB_MSG_MS || !chatBotConnected) return;
+  const now = Date.now();
+  if (now - lastSubAnnounceTs < SUB_MSG_MS) return;
+  if (chatSinceSubAnnounce < SUB_MSG_MIN_CHAT) return;
+  const mg = state.miniGame;
+  if (mg && !mg.results && now < mg.endsAt + 5000) return;   // pas pendant un mini-jeu (le chat joue au boss)
+  if (race && (race.phase === "running" || race.phase === "open")) return; // ni pendant une course / ses inscriptions
+  botSay(subAdText());
+  lastSubAnnounceTs = now;
+  chatSinceSubAnnounce = 0;
+}
+
 if (BOT_USERNAME && BOT_OAUTH_TOKEN && CHANNEL_NAME) {
   const client = new tmi.Client({
     identity: { username: BOT_USERNAME, password: BOT_OAUTH_TOKEN },
@@ -2756,9 +2787,11 @@ if (BOT_USERNAME && BOT_OAUTH_TOKEN && CHANNEL_NAME) {
     console.log("Bot de chat connecté sur #" + CHANNEL_NAME);
   });
   client.on("disconnected", () => { chatBotConnected = false; });
+  setInterval(() => { try { subAnnounceTick(); } catch (e) {} }, 30000);
 
   client.on("message", (channel, tags, message, self) => {
     if (self) return;
+    chatSinceSubAnnounce++;
     // Boss thon géant : chaque message du chat est comparé aux mots affichés à l'écran.
     if (state.miniGame && state.miniGame.type === "boss") {
       try { handleBossChat(tags["user-id"], cleanPseudo(tags["display-name"] || tags.username), message); } catch (e) {}
@@ -2787,6 +2820,14 @@ if (BOT_USERNAME && BOT_OAUTH_TOKEN && CHANNEL_NAME) {
       lastRaceHelpTs = now;
       if (race.phase === "open") client.say(channel, "🐴 Pour t'inscrire à la course, ouvre le menu des points de chaîne et prends « " + RACE_REWARD_TITLE + " » (" + RACE_COST + " Écailles) !");
       else client.say(channel, "Pas d'inscription à la course en ce moment : reste attentif, le streamer l'annoncera !");
+      return;
+    }
+    if (text === "!abo" || text === "!sub") {
+      // Réponse à la demande : explique l'avantage abonné (1 message / 30 s au plus).
+      const now = Date.now();
+      if (now - lastSubHelpTs < 30000) return;
+      lastSubHelpTs = now;
+      client.say(channel, subAdText());
       return;
     }
     if (text === "!pan") {
