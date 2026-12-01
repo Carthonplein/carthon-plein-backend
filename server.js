@@ -427,6 +427,7 @@ function reconcilePseudoRename(userId, newPseudo) {
 // et persisté sur Redis pour survivre aussi à un redémarrage du serveur.
 let overlayVisible = true;
 let overlayDelayMs = 0; // décalage ajouté par le streamer à l'affichage des viewers (en plus du retard vidéo mesuré par Twitch)
+let wheelLayout = { x: 76, y: 86, size: 190 }; // position (centre, en % de l'écran) et taille (px) de la roue de tirage, réglées par le streamer
 let overlayVolume = 1; // volume des sons de l'overlay pour tous les viewers (0 à 1), réglé par le streamer
 
 // Dernier gagnant d'un Carthon Plein, mémorisé quand le streamer lance une
@@ -1096,6 +1097,7 @@ app.get("/state", rateLimit("state", 900, 60000), (req, res) => {
     registrationEndsAt: state.registrationEndsAt,
     serverTime: Date.now(),
     overlayVolume,
+    wheelLayout,
     overlayDelayMs,
     started: state.started,
     tierWinners: state.tierWinners,
@@ -1206,6 +1208,16 @@ app.post("/set-delay", rateLimit("setdelay", 60, 60000), (req, res) => {
   overlayDelayMs = Math.round(ms / 500) * 500;
   redisSetJSON("overlayDelayMs", overlayDelayMs);
   res.json({ ok: true, overlayDelayMs });
+});
+
+app.post("/set-wheel", rateLimit("setwheel", 120, 60000), (req, res) => {
+  if (!checkAdmin(req, res)) return;
+  const b = req.body || {};
+  const x = Number(b.x), y = Number(b.y), size = Number(b.size);
+  if (![x, y, size].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || size < 80 || size > 420) return res.status(400).json({ error: "réglage de la roue invalide" });
+  wheelLayout = { x: Math.round(x), y: Math.round(y), size: Math.round(size) };
+  redisSetJSON("wheelLayout", wheelLayout);
+  res.json({ ok: true, wheelLayout });
 });
 
 app.post("/set-volume", rateLimit("setvolume", 60, 60000), (req, res) => {
@@ -2855,6 +2867,7 @@ const PERSISTED = {
   pseudoByUserId: [() => pseudoByUserId, (v) => { pseudoByUserId = v; }, {}],
   overlayVisible: [() => overlayVisible, (v) => { overlayVisible = v; }, true],
   overlayDelayMs: [() => overlayDelayMs, (v) => { overlayDelayMs = (typeof v === "number" && v >= 0 && v <= 20000) ? v : 0; }, 0],
+  wheelLayout: [() => wheelLayout, (v) => { wheelLayout = (v && [v.x, v.y, v.size].every(Number.isFinite) && v.size >= 80 && v.size <= 420) ? { x: v.x, y: v.y, size: v.size } : { x: 76, y: 86, size: 190 }; }, { x: 76, y: 86, size: 190 }],
   overlayVolume: [() => overlayVolume, (v) => { overlayVolume = (typeof v === "number" && v >= 0 && v <= 1) ? v : 1; }, 1],
   raceRewardId: [() => raceRewardId, (v) => { raceRewardId = typeof v === "string" ? v : null; }, null],
   pendingRaceBonus: [() => pendingRaceBonus, (v) => { pendingRaceBonus = v && typeof v.pseudo === "string" ? v : null; }, null],
