@@ -1909,7 +1909,7 @@ const PINATA_MS = 32000;            // durée du jeu de rythme (la piñata se ca
 const PINATA_FALL_MS = 1100;       // temps de chute d'une flèche (affichage client)
 const PINATA_DMG_PER_PLAYER = Number(process.env.PINATA_DMG_PER_PLAYER) > 0 ? Number(process.env.PINATA_DMG_PER_PLAYER) : 35; // objectif = inscrits x 35 points...
 const PINATA_MIN = 60, PINATA_MAX = 30000; // ...borné entre 60 et 30000
-const PINATA_NOTES = 60;           // nombre de flèches dans la partition
+const PINATA_NOTES = 75;           // nombre de flèches dans la partition
 // Partition déterministe : [temps en ms depuis le départ, voie 0..3 (gauche, bas, haut, droite)]. Rythme qui accélère.
 function pinataChart(seed) {
   const rnd = mulberry32(seed >>> 0), notes = [];
@@ -2244,7 +2244,8 @@ app.post("/minigame-hit", rateLimit("minigame", 240, 60000), (req, res) => {
     const el = now - m.ts + MG_SLACK_MS;
     let due = 0; for (const nt of m.notes) if (nt[0] <= el) due++;
     const allowed = Math.max(0, due * 2 - u.n);
-    const add = Number.isFinite(n) && n > 0 ? Math.min(n, allowed, 100) : 0;
+    // n négatif = malus (-1 par mauvaise touche, envoyé par l'extension v133) : jamais en dessous de 0 point pour un joueur.
+    const add = Number.isFinite(n) && n > 0 ? Math.min(n, allowed, 100) : (Number.isFinite(n) && n < 0 ? Math.max(Math.max(n, -100), -u.n) : 0);
     u.last = Math.max(u.last, now);
     u.n += add; m.clicks += add;
     if (m.clicks >= m.target) {
