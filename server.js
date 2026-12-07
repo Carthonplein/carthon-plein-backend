@@ -1092,6 +1092,7 @@ app.get("/state", rateLimit("state", 900, 60000), (req, res) => {
     miniBonus: state.miniBonus,
     testMode: !!state.testMode,
     miniLeaders: miniRanking().filter((e) => e.pseudo).slice(0, 10).map((e) => ({ pseudo: e.pseudo, pts: e.pts })),
+    miniLeadersAll: miniRanking().filter((e) => e.pseudo).slice(0, 50).map((e) => ({ pseudo: e.pseudo, pts: e.pts })), // classement long (défilant) : champ ajouté, les anciennes extensions l'ignorent
     gamePhase: gamePhase(),
     registrationOpen: registrationIsOpen(),
     registrationEndsAt: state.registrationEndsAt,
@@ -1105,6 +1106,7 @@ app.get("/state", rateLimit("state", 900, 60000), (req, res) => {
     pendingFinalists: state.pendingFinalists,
     wheelSpin: state.wheelSpin,
     leaderboard: computeLeaderboard(drawnSet),
+    leaderboardAll: computeFullStandings(drawnSet).slice(0, 50).map((e) => ({ pseudo: e.pseudo, remaining: e.remaining })),
     ballDrops: state.ballDrops,
     gameId: state.gameId,
     overlayVisible,
