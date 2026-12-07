@@ -1656,6 +1656,23 @@ app.post("/drop-ball", rateLimit("drop", 90, 60000), (req, res) => {
   res.json({ ok: true, eligible });
 });
 
+const MINIGAME_MODE = (process.env.MINIGAME_MODE || "auto").toLowerCase() === "manual" ? "manual" : "auto";
+
+// Lancement manuel d'un mini-jeu par le streamer (route AJOUTÉE : les anciennes versions de l'extension ne l'utilisent pas).
+app.post("/minigame/start", (req, res) => {
+  if (!checkAdmin(req, res)) return;
+  const type = String((req.body && req.body.type) || "");
+  if (!Object.values(MINIGAME_BY_NUMBER).includes(type)) return res.status(400).json({ error: "mini-jeu inconnu" });
+  if (gamePhase() === "finished") return res.status(403).json({ error: "partie terminée" });
+  const m = state.miniGame;
+  if (m && !m.results && Date.now() < m.endsAt + 1500) return res.status(409).json({ error: "un mini-jeu est déjà en cours" });
+  if (m && m.results && Date.now() < (m.endsAt || 0) + 8000) return res.status(409).json({ error: "attends la fin de l'affichage des résultats" });
+  startMiniGame(type);
+  res.json({ ok: true, type });
+});
+
+app.get("/minigame/config", (req, res) => res.json({ mode: MINIGAME_MODE, games: MINIGAME_BY_NUMBER }));
+
 app.post("/draw", (req, res) => {
   if (!checkAdmin(req, res)) return;
   if (gamePhase() === "finished") return res.status(403).json({ error: "partie terminée" });
@@ -1668,7 +1685,9 @@ app.post("/draw", (req, res) => {
   refreshTiersAndWinner();
   // Pas de mini-jeu sur le tirage qui termine la partie (Carthon Plein final, ou égalité à départager) : la bannière de victoire
   // et le classement des mini-jeux doivent s'afficher tout de suite, et le classement des mini-jeux doit être définitif.
-  if (MINIGAME_BY_NUMBER[n] && gamePhase() !== "finished") startMiniGame(MINIGAME_BY_NUMBER[n]);
+  // MINIGAME_MODE=manual (variable Render) : plus de lancement automatique, le streamer choisit via /minigame/start.
+  // Par défaut ("auto") le comportement reste identique à la version actuelle.
+  if (MINIGAME_MODE !== "manual" && MINIGAME_BY_NUMBER[n] && gamePhase() !== "finished") startMiniGame(MINIGAME_BY_NUMBER[n]);
   res.json({ drawn: n });
 });
 
