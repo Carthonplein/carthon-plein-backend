@@ -1774,11 +1774,12 @@ function makeCarSim(seed, lvl) { // lvl 2 = version plus rapide (extension v133)
 // Rejoue une liste d'événements [[tick, code],...] ; renvoie le nombre de pas survécus (CAR_MAX_TICKS = a tout tenu).
 function carReplay(seed, events, lvl) {
   const s = makeCarSim(seed, lvl); let i = 0, dir = 4;
-  while (s.t < CAR_MAX_TICKS) {
+  const cap = lvl === 2 ? 3600 : CAR_MAX_TICKS;
+  while (s.t < cap) {
     while (i < events.length && events[i][0] <= s.t) { dir = events[i][1]; i++; }
     if (s.step(dir)) return s.t;
   }
-  return CAR_MAX_TICKS;
+  return cap;
 }
 // ===== fin du moteur =====
 // ===== Moteur du jeu du poisson qui nage entre les rochers (IDENTIQUE côté client et serveur : le serveur rejoue les battements) =====
@@ -1816,12 +1817,13 @@ function makeFlapSim(seed, lvl) {
 // Rejoue une liste de ticks où le joueur a nagé ; renvoie le nombre de pas survécus.
 function flapReplay(seed, flaps, lvl) {
   const s = makeFlapSim(seed, lvl); let i = 0;
-  while (s.t < FL_MAX_TICKS) {
+  const cap = lvl === 2 ? 3600 : FL_MAX_TICKS;
+  while (s.t < cap) {
     let f = false;
     while (i < flaps.length && flaps[i] <= s.t) { if (flaps[i] === s.t) f = true; i++; }
     if (s.step(f)) return s.t;
   }
-  return FL_MAX_TICKS;
+  return cap;
 }
 // ===== fin du moteur du poisson =====
 
@@ -1932,9 +1934,9 @@ const PUZZLE_MIN_MS = 8000;     // en dessous, le temps est jugé impossible (20
 const PUZZLE_GRACE_MS = 30000;  // après le premier arrivé, les autres ont encore 30 s
 const MEM_PAIRS = 6;            // mémoire : 6 paires = 12 cartes
 const MEM_MIN_MS = 5000;        // en dessous, temps jugé impossible
-const FLAP_MS = 90000;           // durée maximale du jeu du poisson (nager entre les rochers)
+const FLAP_MS = 60000;           // durée maximale du jeu du poisson (nager entre les rochers)
 const FLAP_MAX_EVENTS = 4000;    // nombre maximal de battements acceptés
-const CAR_MS = 90000;           // durée maximale d'une course
+const CAR_MS = 60000;           // durée maximale d'une course
 const CAR_START_LIMIT_MS = 8000; // on peut encore prendre le départ jusqu'à 8 s après le signal
 const CAR_MAX_EVENTS = 6000;     // nombre maximal de changements de touche acceptés
 const SIMON_MS = 75000;         // durée de la partie
