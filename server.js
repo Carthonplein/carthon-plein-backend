@@ -1746,7 +1746,7 @@ app.post("/reset", async (req, res) => {
 // Terrain de 100 x 140 unités ; 60 pas par seconde. Obstacles tirés d'un tirage fixe (graine) commun à tous.
 const CAR_W = 100, CAR_H = 140, CAR_TPS = 60, CAR_MAX_TICKS = 5400;
 const CAR_OBST = [{ w: 11, h: 16 }, { w: 22, h: 6 }, { w: 15, h: 28 }, { w: 6, h: 7 }]; // voiture, barrière, camion, cône
-function makeCarSim(seed) {
+function makeCarSim(seed, lvl) { // lvl 2 = version plus rapide (extension v133) ; sans lvl = ancien réglage, pour les anciennes extensions
   let a = (seed >>> 0) || 1;
   const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const s = { t: 0, x: 46, y: 112, cw: 8, ch: 14, obs: [], next: 20, dead: false, rnd };
@@ -1758,9 +1758,9 @@ function makeCarSim(seed) {
     if (s.t >= s.next) {
       const k = Math.floor(rnd() * 4), o = CAR_OBST[k];
       s.obs.push({ k, x: rnd() * (CAR_W - o.w), y: -o.h, w: o.w, h: o.h });
-      s.next = s.t + Math.max(14, Math.round((58 - s.t * 0.011) * (0.7 + rnd() * 0.6)));
+      s.next = lvl === 2 ? s.t + Math.max(11, Math.round((54 - s.t * 0.016) * (0.7 + rnd() * 0.6))) : s.t + Math.max(14, Math.round((58 - s.t * 0.011) * (0.7 + rnd() * 0.6)));
     }
-    const v = Math.min(3.2, 0.8 + s.t * 0.0008);
+    const v = lvl === 2 ? Math.min(4.2, 0.95 + s.t * 0.0014) : Math.min(3.2, 0.8 + s.t * 0.0008);
     for (const o of s.obs) o.y += v;
     s.obs = s.obs.filter((o) => o.y < CAR_H + 30);
     for (const o of s.obs) {
@@ -1772,8 +1772,8 @@ function makeCarSim(seed) {
   return s;
 }
 // Rejoue une liste d'événements [[tick, code],...] ; renvoie le nombre de pas survécus (CAR_MAX_TICKS = a tout tenu).
-function carReplay(seed, events) {
-  const s = makeCarSim(seed); let i = 0, dir = 4;
+function carReplay(seed, events, lvl) {
+  const s = makeCarSim(seed, lvl); let i = 0, dir = 4;
   while (s.t < CAR_MAX_TICKS) {
     while (i < events.length && events[i][0] <= s.t) { dir = events[i][1]; i++; }
     if (s.step(dir)) return s.t;
@@ -1783,7 +1783,7 @@ function carReplay(seed, events) {
 // ===== fin du moteur =====
 // ===== Moteur du jeu du poisson qui nage entre les rochers (IDENTIQUE côté client et serveur : le serveur rejoue les battements) =====
 const FL_W = 160, FL_H = 100, FL_TPS = 60, FL_MAX_TICKS = 5400;
-function makeFlapSim(seed) {
+function makeFlapSim(seed, lvl) {
   let a = (seed >>> 0) || 1;
   const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const s = { t: 0, x: 38, y: 42, vy: -1.5, fw: 9, fh: 6, pipes: [], next: 40, cy: 50, n: 0, passed: 0, dead: false };
@@ -1794,9 +1794,9 @@ function makeFlapSim(seed) {
     s.y += s.vy;
     if (s.y < 0) { s.y = 0; s.vy = 0; }
     if (s.y + s.fh > FL_H - 6) { s.dead = true; return true; } // le fond marin
-    const v = Math.min(1.7, 0.85 + s.t * 0.0003);
+    const v = lvl === 2 ? Math.min(2.3, 1.0 + s.t * 0.0007) : Math.min(1.7, 0.85 + s.t * 0.0003);
     if (s.t >= s.next) {
-      const gap = Math.max(24, 34 - s.t * 0.002);
+      const gap = lvl === 2 ? Math.max(23, 34 - s.t * 0.004) : Math.max(24, 34 - s.t * 0.002);
       const lo = gap / 2 + 9, hi = FL_H - 6 - gap / 2 - 9;
       s.cy = Math.min(hi, Math.max(lo, s.cy + (rnd() - 0.5) * 44));
       s.pipes.push({ x: FL_W, cy: s.cy, gap, w: 13, k: s.n++ % 3, ok: false });
@@ -1814,8 +1814,8 @@ function makeFlapSim(seed) {
   return s;
 }
 // Rejoue une liste de ticks où le joueur a nagé ; renvoie le nombre de pas survécus.
-function flapReplay(seed, flaps) {
-  const s = makeFlapSim(seed); let i = 0;
+function flapReplay(seed, flaps, lvl) {
+  const s = makeFlapSim(seed, lvl); let i = 0;
   while (s.t < FL_MAX_TICKS) {
     let f = false;
     while (i < flaps.length && flaps[i] <= s.t) { if (flaps[i] === s.t) f = true; i++; }
@@ -2294,7 +2294,7 @@ app.post("/minigame-hit", rateLimit("minigame", 240, 60000), (req, res) => {
       if (!Number.isInteger(t) || t < 0 || t > FL_MAX_TICKS || t - prev < 3) return res.json({ ok: true, done: false, reason: "invalid" }); // au plus ~20 battements/s
       prev = t;
     }
-    const ticks = flapReplay(m.seed, fl);
+    const ticks = flapReplay(m.seed, fl, req.body.eng === 2 ? 2 : 1);
     const ms = Math.round((ticks * 1000) / FL_TPS);
     if (ms > now - m.ts + 1500) return res.json({ ok: true, done: false, reason: "too_fast" });
     if (m.hits.size >= MG_MAX_USERS) return res.json({ ok: true, done: false, reason: "full" });
@@ -2314,7 +2314,7 @@ app.post("/minigame-hit", rateLimit("minigame", 240, 60000), (req, res) => {
       if (!Array.isArray(e) || e.length !== 2 || !Number.isInteger(e[0]) || !Number.isInteger(e[1]) || e[0] < prev || e[0] < 0 || e[0] > CAR_MAX_TICKS || e[1] < 0 || e[1] > 8) return res.json({ ok: true, done: false, reason: "invalid" });
       prev = e[0];
     }
-    const ticks = carReplay(m.seed, ev);
+    const ticks = carReplay(m.seed, ev, req.body.eng === 2 ? 2 : 1);
     const ms = Math.round((ticks * 1000) / CAR_TPS);
     // On ne peut pas avoir tenu plus longtemps que le temps réellement écoulé depuis le départ de la course.
     if (ms > now - m.ts + 1500) return res.json({ ok: true, done: false, reason: "too_fast" });
