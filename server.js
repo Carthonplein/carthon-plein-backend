@@ -722,7 +722,7 @@ app.get("/privacy", (req, res) => {
   <h1>🐟 Politique de confidentialité - Carthon Plein</h1>
   <p><em>Dernière mise à jour : novembre 2026</em></p>
   <h2>Ce que l'extension utilise et enregistre</h2>
-  <p>Carthon Plein est une extension Twitch de loto/bingo interactif, gratuite, qui s'affiche par-dessus le stream de la chaîne carthonplein. Pour fonctionner, elle utilise et conserve :</p>
+  <p>Carthon Plein est une extension Twitch de jeu de cartons à numéros interactif, gratuite, qui s'affiche par-dessus le stream de la chaîne carthonplein. Pour fonctionner, elle utilise et conserve :</p>
   <ul>
     <li>Votre pseudo Twitch, obtenu via l'autorisation d'identité Twitch (vous n'êtes jamais obligé de la donner : sans elle, vous pouvez regarder la partie mais pas jouer). Il sert à générer votre carton, à l'afficher dans le classement et à annoncer les gagnants.</li>
     <li>Votre statut d'abonné à la chaîne (le cas échéant), pour vous attribuer un carton bonus.</li>
@@ -1003,7 +1003,7 @@ app.get("/reglement", (req, res) => {
   <p>Le jeu "Carthon Plein" est organisé par la chaîne Twitch Carthon Plein, sur la plateforme Twitch, dans le cadre de ses diffusions en direct. Contact : carthonplein@gmail.com</p>
 
   <h2>Article 2 — Participation</h2>
-  <p>La participation au jeu de loto est entièrement gratuite et sans obligation d'achat. Aucun paiement, abonnement ou don n'est requis pour participer ni pour avoir une chance de gagner le lot principal. Le jeu est ouvert à toute personne disposant d'un compte Twitch, sous réserve du respect du présent règlement. La seule participation qui demande des points de chaîne est la course d'hippocampes (article 3 ter) : ces points sont gratuits (gagnés en regardant la chaîne), n'ont aucune valeur monétaire, et la course n'a aucun effet sur le tirage du loto.</p>
+  <p>La participation au jeu est entièrement gratuite et sans obligation d'achat. Aucun paiement, abonnement ou don n'est requis pour participer ni pour avoir une chance de gagner le lot principal. Le jeu est ouvert à toute personne disposant d'un compte Twitch, sous réserve du respect du présent règlement. La seule participation qui demande des points de chaîne est la course d'hippocampes (article 3 ter) : ces points sont gratuits (gagnés en regardant la chaîne), n'ont aucune valeur monétaire, et la course n'a aucun effet sur le tirage des numéros.</p>
 
   <h2>Article 3 — Modalités du jeu</h2>
   <p>Pour participer, le viewer clique sur le bouton "S'inscrire" de l'extension, affichée par-dessus le stream, pendant qu'une partie est ouverte aux inscriptions (ce qui nécessite d'autoriser l'extension à connaître son pseudo Twitch). Un carton personnel est alors généré. Les mini-jeux gratuits (jeux d'adresse déclenchés par certains numéros, sans aucun effet sur le tirage des numéros) rapportent des points à leurs trois premiers ; à la fin de la partie, le joueur ayant le plus de points reçoit un carton bonus, valable uniquement pour la partie suivante. Les inscriptions peuvent être limitées dans le temps par un minuteur affiché à l'écran, et se ferment dans tous les cas dès le premier numéro tiré. Le streamer tire ensuite des numéros parmi 1 et 75. Les joueurs abonnés à la chaîne reçoivent en plus un carton bonus, sans surcoût ni condition supplémentaire. Un joueur peut ainsi disposer, au maximum, de 4 cartons : son carton principal, le bonus abonné, le bonus mini-jeux et le bonus course (articles 3 bis et 3 ter). Un carton bonus n'est jamais cumulable d'une partie à l'autre. La partie se termine lorsqu'un joueur complète l'intégralité de son carton ("Carthon Plein").</p>
@@ -1011,7 +1011,7 @@ app.get("/reglement", (req, res) => {
   <h2>Article 3 bis — Les mini-jeux</h2>
   <p>Certains numéros tirés déclenchent automatiquement un mini-jeu gratuit (jeu d'adresse ou de réflexes : course de poissons, pluie de bouteilles, pêche au thon, piñata en rythme, canard, puzzle, mémoire de thons, poisson à faire voler, boss thon géant). Participer à un mini-jeu est facultatif, ne nécessite aucun achat, et n'a <strong>aucun effet sur le tirage des numéros ni sur la partie en cours</strong> ; seule la récompense décrite ci-dessous concerne la partie suivante. Aucun mini-jeu n'est lancé sur le tirage qui termine la partie (Carthon Plein final).</p>
   <ul>
-    <li><strong>Points :</strong> à la fin de chaque mini-jeu, les trois premiers du classement marquent 3, 2 et 1 point. Dans les mini-jeux collectifs (piñata, boss thon), ces points ne sont attribués que si l'objectif commun est atteint par l'ensemble des joueurs. Les points s'additionnent pendant toute la partie de loto et sont remis à zéro à chaque nouvelle partie.</li>
+    <li><strong>Points :</strong> à la fin de chaque mini-jeu, les trois premiers du classement marquent 3, 2 et 1 point. Dans les mini-jeux collectifs (piñata, boss thon), ces points ne sont attribués que si l'objectif commun est atteint par l'ensemble des joueurs. Les points s'additionnent pendant toute la partie et sont remis à zéro à chaque nouvelle partie.</li>
     <li><strong>Récompense :</strong> à la fin de la partie, le joueur qui a le plus de points reçoit un carton bonus, valable uniquement pour la partie suivante (non cumulable d'une partie à l'autre). En cas d'égalité de points, il est départagé par le nombre de premières places, puis par celui qui a atteint son total le plus tôt. Les joueurs abonnés conservent en plus leur carton bonus d'abonné, et le gagnant d'une course (article 3 ter) peut y ajouter son bonus course, dans la limite de 4 cartons. Ce carton récompense l'adresse du joueur ; il lui donne un carton supplémentaire pour la partie suivante, sans garantie de gain.</li>
     <li><strong>Boss thon :</strong> pendant ce mini-jeu, les mots écrits dans le chat Twitch sont lus par le robot de la chaîne. Seuls les mots du jeu sont pris en compte ; les autres messages ne sont ni utilisés ni conservés.</li>
     <li><strong>Records :</strong> le meilleur résultat de chaque mini-jeu (et de chaque photo pour le puzzle) est conservé avec le pseudo de son auteur et affiché à la fin du mini-jeu, tant qu'il n'est pas battu.</li>
@@ -1019,12 +1019,12 @@ app.get("/reglement", (req, res) => {
   </ul>
 
   <h2>Article 3 ter — La course d'hippocampes</h2>
-  <p>De temps à autre, le streamer peut organiser une course d'hippocampes, indépendante du tirage du loto. Seul le streamer ouvre les inscriptions, lance le départ ou annule la course : il n'y a aucun départ automatique.</p>
+  <p>De temps à autre, le streamer peut organiser une course d'hippocampes, indépendante du tirage des numéros. Seul le streamer ouvre les inscriptions, lance le départ ou annule la course : il n'y a aucun départ automatique.</p>
   <ul>
     <li><strong>Inscription :</strong> uniquement pendant la période d'inscription, en échangeant la récompense de points de chaîne « Course d'hippocampes » (par défaut 50 Écailles, le nom des points de chaîne de la chaîne). Ces points sont gratuits et sans valeur monétaire. Une seule inscription par personne et par course : tout doublon ou toute demande hors période d'inscription est annulé et remboursé automatiquement. Le nombre de participants n'est pas limité.</li>
     <li><strong>Remboursement :</strong> si la course est annulée avant le départ, tous les points de chaîne sont remboursés. Une fois la course lancée, les inscriptions sont définitives.</li>
     <li><strong>Déroulement :</strong> la course dure environ une minute. Le résultat est <strong>entièrement tiré au hasard</strong> par le serveur : aucune habileté, aucun achat ni aucun don ne l'influence, et la course est identique pour tous les spectateurs, au rythme de leur diffusion. Les événements affichés pendant la course (courant marin, chute, objet lancé, méduse ou crabe) font partie du tirage au sort. Les trois premiers arrivés sont affichés sur un podium, et le gagnant est annoncé dans le chat par le robot de la chaîne. Les spectateurs sur téléphone peuvent s'inscrire et gagner, mais ne voient pas l'animation.</li>
-    <li><strong>Récompense :</strong> le gagnant reçoit un carton « Bonus course » pour la prochaine partie de loto, sans aucun gain de points de chaîne. Si plusieurs courses ont lieu avant la partie suivante, seul le gagnant de la dernière reçoit ce carton. Une course d'essai, organisée en mode test, ne donne aucun carton.</li>
+    <li><strong>Récompense :</strong> le gagnant reçoit un carton « Bonus course » pour la prochaine partie, sans aucun gain de points de chaîne. Si plusieurs courses ont lieu avant la partie suivante, seul le gagnant de la dernière reçoit ce carton. Une course d'essai, organisée en mode test, ne donne aucun carton.</li>
     <li><strong>Paris :</strong> le streamer peut proposer en parallèle une Prédiction Twitch. Elle est gérée par Twitch, uniquement avec des points de chaîne sans valeur monétaire, et ne donne aucun lot.</li>
   </ul>
 
@@ -1032,7 +1032,7 @@ app.get("/reglement", (req, res) => {
   <ul>
     <li><strong>Parties d'essai :</strong> le streamer peut, avant le premier numéro tiré, lancer une partie en « mode test », signalée à l'écran. Elle ne compte pour rien : ni victoires, ni parties jouées, ni records, ni titres, ni cartons bonus pour la partie suivante.</li>
     <li><strong>Cadres :</strong> les cadres de carton sont purement décoratifs. Certains se gagnent en jouant, d'autres peuvent être obtenus contre un don de 5 € par cadre à la chaîne (facultatif : aucun cadre n'est nécessaire pour jouer) ; ils n'ont aucun effet sur le tirage ni sur les chances de gagner.</li>
-    <li><strong>Titres :</strong> des titres honorifiques, sans valeur et sans avantage de jeu, peuvent être choisis et affichés à côté du pseudo. Ils se débloquent selon la progression : victoires au loto, nombre de parties jouées, cadres possédés, soirée de lancement, premières places aux mini-jeux (Adroit : 3 ; Maître des mini-jeux : 10), détention d'un record de mini-jeu (Recordman), victoires à la course (Hippocampe d'or : 1 ; Seigneur des mers : 3) et courses disputées (Habitué des courses : 5). Les compteurs des titres de mini-jeux et de course démarrent à la date de leur mise en service et ne tiennent pas compte des parties d'essai.</li>
+    <li><strong>Titres :</strong> des titres honorifiques, sans valeur et sans avantage de jeu, peuvent être choisis et affichés à côté du pseudo. Ils se débloquent selon la progression : victoires aux parties, nombre de parties jouées, cadres possédés, soirée de lancement, premières places aux mini-jeux (Adroit : 3 ; Maître des mini-jeux : 10), détention d'un record de mini-jeu (Recordman), victoires à la course (Hippocampe d'or : 1 ; Seigneur des mers : 3) et courses disputées (Habitué des courses : 5). Les compteurs des titres de mini-jeux et de course démarrent à la date de leur mise en service et ne tiennent pas compte des parties d'essai.</li>
   </ul>
 
     <h2>Article 4 — Détermination du/des gagnant(s)</h2>
@@ -1856,8 +1856,8 @@ const BOSS_HP_MIN = 12; // pas de maximum : la vie suit le nombre d'inscrits
 const BOSS_USER_COOLDOWN_MS = 350; // un même viewer ne peut pas capturer plus de ~3 mots/s
 const BOSS_WORDS = [
   ["thon", "sushi", "algue", "perle", "ancre", "vague", "plage", "sable", "corail", "crabe", "nage", "banc", "mer"],
-  ["sardine", "anchois", "requin", "dauphin", "baleine", "meduse", "pecheur", "harpon", "filet", "bateau", "pirate", "tresor", "hameçon", "tortue", "bingo", "numéro", "carton", "pastis"],
-  ["aquarium", "crevette", "calamar", "maquereau", "saumon", "poisson", "hippocampe", "loterie", "gagnant", "carthon", "scaphandre", "tempête", "félicitations", "pêcheur"],
+  ["sardine", "anchois", "requin", "dauphin", "baleine", "meduse", "pecheur", "harpon", "filet", "bateau", "pirate", "tresor", "hameçon", "tortue", "boule", "numéro", "carton", "pastis"],
+  ["aquarium", "crevette", "calamar", "maquereau", "saumon", "poisson", "hippocampe", "tirage", "gagnant", "carthon", "scaphandre", "tempête", "félicitations", "pêcheur"],
 ];
 function bossNorm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
 function bossPickWord(m) {
@@ -2552,7 +2552,7 @@ const RaceEngine = (function () { const module = { exports: {} }; const self = u
 return module.exports; })();
 
 // ---------- Course d'hippocampes ----------
-// Entre deux parties de loto, le streamer ouvre les inscriptions (elles restent ouvertes jusqu'à son clic sur « Lancer »). Les viewers s'inscrivent en achetant (50 Écailles = points de
+// Entre deux parties, le streamer ouvre les inscriptions (elles restent ouvertes jusqu'à son clic sur « Lancer »). Les viewers s'inscrivent en achetant (50 Écailles = points de
 // chaîne) la récompense « Inscris-moi à la course ». Le serveur lit les achats (lecture régulière de la file Twitch), valide
 // ou REMBOURSE (annule l'achat), puis lance une course de 60 s calculée de façon déterministe : le serveur ne transmet que la
 // graine et la liste des participants, chaque overlay rejoue exactement la même course. Le gagnant reçoit un carton « Bonus
@@ -2697,7 +2697,7 @@ function raceFinish() {
   const award = !race.test && !state.testMode && !winnerIsFake;
   if (award) { bumpExtraStat(race.winnerPseudo, "raceWins"); redisSetJSON("extraStatsByPseudo", extraStatsByPseudo); }
   if (award) { pendingRaceBonus = { pseudo: race.winnerPseudo, ts: Date.now() }; redisSetJSON("pendingRaceBonus", pendingRaceBonus); }
-  botSay("🏆 @" + race.winnerPseudo + " remporte la course d'hippocampes !" + (award ? " Carton « Bonus course » offert pour la prochaine partie de loto. Bravo !" : " (course d'essai)"));
+  botSay("🏆 @" + race.winnerPseudo + " remporte la course d'hippocampes !" + (award ? " Carton « Bonus course » offert pour la prochaine partie. Bravo !" : " (course d'essai)"));
 }
 async function raceCancel() {
   if (race.phase === "running") return { ok: false, code: 409, error: "la course est lancée" };
@@ -2740,7 +2740,7 @@ app.get("/race/fake", (req, res) => {
   if (!k || String(req.query.key || "") !== k) return res.status(404).send("not found");
   if (race.phase !== "open") return res.status(409).send("Ouvre d'abord les inscriptions à la course.");
   const n = Math.max(1, Math.min(200, parseInt(req.query.n, 10) || 20));
-  const first = ["Pixel","Thon","Loto","Mamie","Tonton","Zazou","Bingo","Kiki","Nono","Mitty","Chloé","Léa","Tom","Jul","Nina","Ours","Sushi","Corsaire","Bulle","Neptune"];
+  const first = ["Pixel","Thon","Boule","Mamie","Tonton","Zazou","Nemo","Kiki","Nono","Mitty","Chloé","Léa","Tom","Jul","Nina","Ours","Sushi","Corsaire","Bulle","Neptune"];
   let added = 0;
   for (let i = 0; i < n && race.participants.length < 500; i++) {
     const pseudo = first[Math.floor(Math.random() * first.length)] + "_" + Math.floor(Math.random() * 900 + 100);
